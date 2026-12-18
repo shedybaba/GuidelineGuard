@@ -1,0 +1,24 @@
+{
+  "name": "guidelineguard",
+  "version": "1.0.0",
+  "description": "A Rovo agent that checks AI data-labeling work in Jira against your team's own guidelines in Confluence.",
+  "author": "Shedrack Yashim",
+  "license": "MIT",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.js",
+    "seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed.mjs",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

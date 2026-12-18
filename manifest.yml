@@ -1,0 +1,256 @@
+modules:
+  rovo:agent:
+    - key: guidelineguard-agent
+      name: GuidelineGuard
+      description: >-
+        Checks AI data-labeling tasks in Jira against your team's labeling
+        guidelines in Confluence, cites the exact rule behind every flag, and
+        finds the rules your reviewers keep disagreeing on.
+      icon: resource:icons;guidelineguard.svg
+      prompt: resource:agent-prompts;agent-prompt.md
+      conversationStarters:
+        - Check ANN-3 against our guidelines
+        - Review all unchecked tasks
+        - Which rules cause the most disagreements?
+        - Give me a quality summary for this week
+      actions:
+        - get-guidelines
+        - get-submission
+        - run-quick-checks
+        - list-unchecked-tasks
+        - save-verdict
+        - find-disagreements
+        - quality-summary
+        - post-clarification
+
+  rovo:mcp:
+    - key: guidelineguard-mcp
+      name: GuidelineGuard MCP
+      tools:
+        - get-guidelines
+        - get-submission
+        - run-quick-checks
+        - list-unchecked-tasks
+        - save-verdict
+        - find-disagreements
+        - quality-summary
+        - post-clarification
+
+  action:
+    - key: get-guidelines
+      name: Get labeling guidelines
+      function: getGuidelines
+      actionVerb: GET
+      description: >-
+        Reads the team's labeling guideline page from Confluence and returns
+        its numbered rules (IDs like R4 with their text), the allowed labels
+        and the page version. Call this before judging any annotation task.
+      inputs:
+        ruleId:
+          title: Rule ID
+          type: string
+          required: false
+          description: Optional rule ID such as R6, to return only that rule. Leave empty to get every rule.
+
+    - key: get-submission
+      name: Get annotation task
+      function: getSubmission
+      actionVerb: GET
+      description: >-
+        Reads one annotation task from Jira and returns its Input, Label and
+        Rationale sections, the annotator, the human reviewer's verdict and
+        any saved GuidelineGuard verdict.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the annotation task, for example ANN-3.
+
+    - key: run-quick-checks
+      name: Run quick checks
+      function: runQuickChecks
+      actionVerb: GET
+      description: >-
+        Runs the deterministic rule checks on one annotation task: all three
+        sections present, label is one of the allowed labels, and rationale
+        meets the minimum word count. Returns pass or fail per rule ID.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the annotation task, for example ANN-3.
+
+    - key: list-unchecked-tasks
+      name: List unchecked tasks
+      function: listUncheckedTasks
+      actionVerb: GET
+      description: >-
+        Lists annotation tasks in the project that GuidelineGuard has not
+        checked yet (no gg-pass, gg-flag or gg-needs-human label), oldest
+        first, at most 10.
+      inputs:
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: How many tasks to return, from 1 to 10. Defaults to 10.
+
+    - key: save-verdict
+      name: Save verdict
+      function: saveVerdict
+      actionVerb: UPDATE
+      description: >-
+        Saves a GuidelineGuard verdict on an annotation task in Jira: sets the
+        gg-pass, gg-flag or gg-needs-human label, stores the verdict as an
+        issue property and adds a comment that cites the rules.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the annotation task, for example ANN-3.
+        verdict:
+          title: Verdict
+          type: string
+          required: true
+          description: One of PASS, FLAG or NEEDS_HUMAN.
+        violatedRules:
+          title: Rule IDs
+          type: string
+          required: false
+          description: >-
+            Comma-separated rule IDs, for example "R4, R5". For FLAG, the rules
+            that were violated. For NEEDS_HUMAN, the rules whose wording is
+            ambiguous for this task. Leave empty for PASS.
+        explanation:
+          title: Explanation
+          type: string
+          required: true
+          description: Two to four sentences explaining the verdict, quoting the part of the task that matters.
+        confidence:
+          title: Confidence
+          type: string
+          required: false
+          description: One of LOW, MEDIUM or HIGH. Defaults to MEDIUM.
+
+    - key: find-disagreements
+      name: Find rule disagreements
+      function: findDisagreements
+      actionVerb: GET
+      description: >-
+        Compares GuidelineGuard verdicts with human reviewer verdicts across
+        the project and ranks the guideline rules most often involved in
+        disagreements. Rules at the top are likely unclear.
+      inputs:
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: How many rules to return, from 1 to 20. Defaults to 5.
+
+    - key: quality-summary
+      name: Quality summary
+      function: qualitySummary
+      actionVerb: GET
+      description: >-
+        Summarises labeling quality from saved GuidelineGuard verdicts: pass
+        rate, most violated rules and flag counts per annotator.
+      inputs:
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: Only count verdicts saved in the last N days, for example 7 for this week. Leave empty for all time.
+
+    - key: post-clarification
+      name: Post rule clarification
+      function: postClarification
+      actionVerb: CREATE
+      description: >-
+        Posts a proposed clarification for one guideline rule as a footer
+        comment on the Confluence guideline page, for the team to review. Only
+        call this after the user has seen the draft and confirmed.
+      inputs:
+        ruleId:
+          title: Rule ID
+          type: string
+          required: true
+          description: The rule being clarified, for example R6.
+        proposedText:
+          title: Proposed wording
+          type: string
+          required: true
+          description: The full proposed new wording of the rule.
+        examples:
+          title: Examples
+          type: string
+          required: false
+          description: Examples that show how the clarified rule decides the disputed cases, for example one that passes and one that fails.
+
+  jira:issuePanel:
+    - key: guidelineguard-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: GuidelineGuard
+      icon: resource:icons;guidelineguard.svg
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getGuidelines
+      handler: index.getGuidelines
+    - key: getSubmission
+      handler: index.getSubmission
+    - key: runQuickChecks
+      handler: index.runQuickChecks
+    - key: listUncheckedTasks
+      handler: index.listUncheckedTasks
+    - key: saveVerdict
+      handler: index.saveVerdict
+    - key: findDisagreements
+      handler: index.findDisagreements
+    - key: qualitySummary
+      handler: index.qualitySummary
+    - key: postClarification
+      handler: index.postClarification
+
+resources:
+  - key: panel
+    path: src/frontend/issuePanel.jsx
+  - key: agent-prompts
+    path: prompts
+  - key: icons
+    path: static/icons
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - write:comment:confluence
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+    architecture: arm64
+    memoryMB: 256
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  # The Forge docs say apps with a rovo:mcp module must define app.rovo from
+  # 5 January 2027, but the current CLI (16.2.0, @forge/manifest 13.11.0)
+  # still rejects the property. Uncomment once `forge lint` accepts it.
+  # rovo:
+  #   tag: gguard
+  #   description: Checks data-labeling work against your team's guidelines and finds unclear rules
+  #   keywords:
+  #     - labeling-qa
+  #     - guidelines
+  #     - annotation
