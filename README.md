@@ -250,6 +250,8 @@ The tests use Node's built-in test runner. They cover:
 - The disagreement finder only sees tasks that have both a GuidelineGuard verdict and a reviewer label.
 - Roadmap: several projects per site, per-rule trend charts, a Confluence byline showing the rules causing the most disagreements, a Teamwork Graph connector for external labeling tools, and a Marketplace listing.
 
-## License
+## Privacy and license
+
+What GuidelineGuard reads, writes and stores: [PRIVACY.md](PRIVACY.md). Support: [GitHub Issues](https://github.com/shedybaba/GuidelineGuard/issues).
 
 [MIT](LICENSE) © 2026 Shedrack Yashim
