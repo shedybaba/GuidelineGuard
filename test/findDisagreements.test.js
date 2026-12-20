@@ -53,6 +53,25 @@ test('on the demo data, R6 tops the disagreement list', () => {
   assert.deepEqual(result.mismatchedTasks.map((t) => t.issueKey), ['ANN-3', 'ANN-6', 'ANN-7', 'ANN-8', 'ANN-9', 'ANN-11']);
 });
 
+test('rules named in reviewer notes count toward disputes', () => {
+  // Verdicts as Rovo actually saved them in one test run: it picked sides on
+  // ANN-7 to ANN-9 instead of NEEDS_HUMAN. Every reviewer note named R6.
+  const run = [
+    record('ANN-3', 'FLAG', 'PASS', ['R4']),
+    record('ANN-6', 'FLAG', 'PASS', ['R5']),
+    { ...record('ANN-7', 'FLAG', 'PASS', ['R6']), noteRules: ['R6'] },
+    { ...record('ANN-8', 'PASS', 'FAIL'), noteRules: ['R6'] },
+    { ...record('ANN-9', 'FLAG', 'FAIL', ['R6']), noteRules: ['R6'] },
+    record('ANN-11', 'FLAG', 'PASS', ['R8']),
+  ];
+  const result = computeDisagreements(run);
+  assert.deepEqual(result.byRule[0], { ruleId: 'R6', ruleText: null, count: 2, issueKeys: ['ANN-7', 'ANN-8'] });
+  assert.equal(result.unattributed, 0);
+  const ann8 = result.mismatchedTasks.find((t) => t.issueKey === 'ANN-8');
+  assert.deepEqual(ann8.rules, []);
+  assert.deepEqual(ann8.rulesInReviewerNotes, ['R6']);
+});
+
 test('counts mismatches with no rule as unattributed', () => {
   const result = computeDisagreements([record('ANN-1', 'PASS', 'FAIL')]);
   assert.equal(result.mismatches, 1);

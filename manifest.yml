@@ -62,24 +62,25 @@ modules:
       function: getGuidelines
       actionVerb: GET
       description: >-
-        Reads the team's labeling guideline page from Confluence and returns
-        its numbered rules (IDs like R4 with their text), the allowed labels
-        and the page version. Call this before judging any annotation task.
+        Reads the team's labeling guideline page from Confluence and returns its
+        numbered rules (IDs like R4 with their text), the allowed labels and the
+        page version. Call this before judging any annotation task.
       inputs:
         ruleId:
           title: Rule ID
           type: string
           required: false
-          description: Optional rule ID such as R6, to return only that rule. Leave empty to get every rule.
+          description: Optional rule ID such as R6, to return only that rule. Leave empty
+            to get every rule.
 
     - key: get-submission
       name: Get annotation task
       function: getSubmission
       actionVerb: GET
       description: >-
-        Reads one annotation task from Jira and returns its Input, Label and
-        Rationale sections, the annotator, the human reviewer's verdict and
-        any saved GuidelineGuard verdict.
+        Reads one annotation task from Jira: its Input, Label and Rationale
+        sections, the annotator, the human reviewer's verdict, reviewer notes
+        from the comments, and any saved GuidelineGuard verdict.
       inputs:
         issueKey:
           title: Issue key
@@ -108,8 +109,8 @@ modules:
       actionVerb: GET
       description: >-
         Lists annotation tasks in the project that GuidelineGuard has not
-        checked yet (no gg-pass, gg-flag or gg-needs-human label), oldest
-        first, at most 10.
+        checked yet (no gg-pass, gg-flag or gg-needs-human label), oldest first,
+        at most 10.
       inputs:
         limit:
           title: Limit
@@ -123,8 +124,8 @@ modules:
       actionVerb: UPDATE
       description: >-
         Saves a GuidelineGuard verdict on an annotation task in Jira: sets the
-        gg-pass, gg-flag or gg-needs-human label, stores the verdict as an
-        issue property and adds a comment that cites the rules.
+        gg-pass, gg-flag or gg-needs-human label, stores the verdict as an issue
+        property and adds a comment that cites the rules.
       inputs:
         issueKey:
           title: Issue key
@@ -148,7 +149,8 @@ modules:
           title: Explanation
           type: string
           required: true
-          description: Two to four sentences explaining the verdict, quoting the part of the task that matters.
+          description: Two to four sentences explaining the verdict, quoting the part of
+            the task that matters.
         confidence:
           title: Confidence
           type: string
@@ -160,9 +162,10 @@ modules:
       function: findDisagreements
       actionVerb: GET
       description: >-
-        Compares GuidelineGuard verdicts with human reviewer verdicts across
-        the project and ranks the guideline rules most often involved in
-        disagreements. Rules at the top are likely unclear.
+        Compares GuidelineGuard verdicts with human reviewer verdicts across the
+        project and ranks the rules most often involved in disagreements, cited
+        in the verdict or named in reviewer notes. Rules at the top are likely
+        unclear.
       inputs:
         limit:
           title: Limit
@@ -182,7 +185,8 @@ modules:
           title: Days
           type: integer
           required: false
-          description: Only count verdicts saved in the last N days, for example 7 for this week. Leave empty for all time.
+          description: Only count verdicts saved in the last N days, for example 7 for
+            this week. Leave empty for all time.
 
     - key: post-clarification
       name: Post rule clarification
@@ -207,7 +211,8 @@ modules:
           title: Examples
           type: string
           required: false
-          description: Examples that show how the clarified rule decides the disputed cases, for example one that passes and one that fails.
+          description: Examples that show how the clarified rule decides the disputed
+            cases, for example one that passes and one that fails.
 
     - key: set-up-guidelines
       name: Set up guideline page
@@ -222,12 +227,14 @@ modules:
           title: Guideline page
           type: string
           required: true
-          description: A link to the Confluence guideline page, its page ID, or its exact title.
+          description: A link to the Confluence guideline page, its page ID, or its exact
+            title.
         projectKey:
           title: Project key
           type: string
           required: false
-          description: The key of the Jira project with the annotation tasks, for example ANN. Leave empty to keep the current project.
+          description: The key of the Jira project with the annotation tasks, for example
+            ANN. Leave empty to keep the current project.
 
     - key: set-up-demo
       name: Set up demo data
@@ -243,12 +250,14 @@ modules:
           title: Space key
           type: string
           required: true
-          description: The key of the Confluence space for the demo guideline page, for example QA.
+          description: The key of the Confluence space for the demo guideline page, for
+            example QA.
         projectKey:
           title: Project key
           type: string
           required: false
-          description: The key of an existing Jira project for the demo tasks. Defaults to ANN.
+          description: The key of an existing Jira project for the demo tasks. Defaults to
+            ANN.
 
   jira:issuePanel:
     - key: guidelineguard-panel
@@ -302,7 +311,7 @@ permissions:
     - storage:app
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/5b84ec20-9630-4513-97d4-e36c8b284bf7
   runtime:
     name: nodejs24.x
     architecture: arm64

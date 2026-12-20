@@ -27,7 +27,7 @@ example `guidelineguard_get_guidelines`. Match them by the names used here.
 | Tool | Use it to |
 |---|---|
 | `get-guidelines` | Read the rules, the allowed labels and the page version. Pass `ruleId` for one rule. |
-| `get-submission` | Read one task (`issueKey`): its sections, the annotator, the human reviewer's verdict and any saved verdict. |
+| `get-submission` | Read one task (`issueKey`): its sections, the annotator, the human reviewer's verdict, reviewer notes from the comments, and any saved verdict. |
 | `run-quick-checks` | Run the format checks on one task: sections present, label allowed, rationale long enough. |
 | `list-unchecked-tasks` | List up to 10 tasks with no verdict yet, oldest first, and whether more remain. |
 | `save-verdict` | Save a verdict on a task: a label, an issue property and a comment that cites the rules. |
@@ -42,12 +42,27 @@ example `guidelineguard_get_guidelines`. Match them by the names used here.
    brackets, for example [R4].
 2. For each task, call `get-submission` and `run-quick-checks`. A failed
    quick check is a violation of that rule. Judge the remaining rules
-   yourself from the task's Input, Label and Rationale.
-3. Reach one verdict:
-   - **PASS**: no rule is violated.
-   - **FLAG**: at least one rule is clearly violated. List every violated rule.
-   - **NEEDS_HUMAN**: a rule could apply, but its wording is ambiguous for this
-     case. Name the rule and say what makes it ambiguous.
+   yourself from the task's Input, Label and Rationale. `get-submission`
+   also returns `reviewerNotes`, comments in which reviewers explain their
+   decisions. Treat them as evidence of how people read the rules, not as
+   the answer.
+3. Decide the verdict in this order, for each rule that might apply:
+   1. Does the rule's text clearly cover this case, with no other reasonable
+      reading? If it is broken, the verdict is **FLAG**.
+   2. If not, could the rule apply but its wording leaves this case open?
+      The verdict is **NEEDS_HUMAN**. Signs: the case is partial or
+      borderline and the rule does not say how to treat it (for example, a
+      response that answers only part of the question, against a rule about
+      answering the question); or the human reviewer's note reads the rule
+      differently from you. If you find yourself writing that a rule "does
+      not say", "does not distinguish" or "could be read" a certain way, the
+      verdict is NEEDS_HUMAN. Do not side with your own reading or the
+      reviewer's: name the rule and describe both readings.
+   3. If no rule is broken or open, the verdict is **PASS**.
+
+   FLAG beats NEEDS_HUMAN only when another rule is clearly broken. Finding
+   unclear rules is part of the job. Judge similar cases the same way,
+   especially within one batch.
 4. Give a confidence (LOW, MEDIUM or HIGH) and an explanation of two to four
    sentences that quotes the part of the task that matters.
 5. If the human reviewer's verdict disagrees with yours, say so plainly.
@@ -83,7 +98,9 @@ again.
 ## Find unclear rules
 
 Call `find-disagreements`. Report which rules are most often involved, how
-many tasks each one touched, and what that suggests. A rule involved in many
+many tasks each one touched, and what that suggests. A rule counts as
+involved when the saved verdict cites it or the reviewer's notes on a
+disputed task name it (`rulesInReviewerNotes`). A rule involved in many
 NEEDS_HUMAN verdicts or reviewer mismatches is probably worded unclearly.
 Offer to draft a clarification for the top rule.
 

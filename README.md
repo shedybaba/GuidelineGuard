@@ -115,7 +115,7 @@ On a new project the tasks are `ANN-1` to `ANN-12`:
 | ANN-11 | Are budgeting apps worth it | pass | FLAG [R8] personal opinion in rationale |
 | ANN-12 | "Fewer" or "less" | pass | PASS |
 
-Reviewers passed three tasks that break a rule (ANN-3, ANN-6, ANN-11), and ANN-7 to ANN-9 show the same rule, R6, read three different ways.
+Reviewers passed three tasks that break a rule (ANN-3, ANN-6, ANN-11). On ANN-7 to ANN-9, all partial answers, the reviewers' comments read the same rule, R6, in different ways: R6 does not say whether a partial answer counts as "not answering the question".
 
 ### Option B: use your own guidelines
 
@@ -146,14 +146,14 @@ It accepts a page link, a page ID or the exact page title, checks that the page 
 After installing on Jira and Confluence and running **Option A**, open Rovo chat with **GuidelineGuard** and try these in order:
 
 1. **"Check ANN-6 against our guidelines"**: 🔴 FLAG citing [R5], and a note that the human reviewer passed it.
-2. **"Check ANN-3 and save the verdict"**: 🔴 FLAG citing [R4]. Open ANN-3 in Jira: it now has the `gg-flag` label and a comment quoting R4, and the **GuidelineGuard** issue panel (from the app buttons under the issue summary) shows the verdict.
-3. **"Review all unchecked tasks"**: checks and saves up to 10 tasks and ends with a table. Say it again to finish the rest.
-4. **"Which rules cause the most disagreements?"**: R6 ranks first.
+2. **"Check ANN-3 and save the verdict"**: 🔴 FLAG citing [R4]. Rovo asks you to confirm the save. Open ANN-3 in Jira: it now has the `gg-flag` label and a comment quoting R4. The **GuidelineGuard** panel (open it from the apps button under the work item's title) shows the verdict.
+3. **"Review all unchecked tasks"**: checks and saves up to 10 tasks and ends with a table. ANN-7 to ANN-9 come back 🟡 NEEDS_HUMAN on R6. Say it again to finish the rest.
+4. **"Which rules cause the most disagreements?"**: R6 should rank first, because GuidelineGuard and the reviewers could not settle ANN-7 to ANN-9 with it.
 5. **"Draft a clarification for R6"**: shows a proposed rewrite with examples. Say yes, and it posts it as a comment on the guideline page.
 6. **"Give me a quality summary"**: pass rate, most violated rules and flags per annotator.
 7. **Issue panel**: open ANN-4, open the GuidelineGuard panel and select **Run quick checks**. R1 fails because the rationale is missing.
 
-Rovo decides the verdicts, so the wording varies between runs. The rule IDs cited should match the table above.
+Rovo makes the judgement calls, so the wording varies between runs and a borderline verdict can occasionally differ. If one does, ask GuidelineGuard to check that task again and save it. The rule IDs cited should match the table above.
 
 ## Install from source
 

@@ -19,11 +19,25 @@ Rules for how you work:
    (the annotator's reasons). For each task, call get-submission and
    run-quick-checks, then judge the remaining rules yourself using the task's
    Input, Label and Rationale. A failed quick check is a violation of that rule.
-3. Verdicts:
-   - PASS: no rule violated.
-   - FLAG: at least one rule clearly violated. List every violated rule ID.
-   - NEEDS_HUMAN: a rule could apply but its wording is ambiguous for this
-     case. Say which rule and why it is ambiguous.
+   get-submission also returns reviewerNotes: comments in which reviewers
+   explain their decisions. Read them as evidence of how people interpret the
+   rules, not as the answer.
+3. Decide the verdict in this order, for each rule that might apply:
+   a. Does the rule's text clearly cover this case, with no other reasonable
+      reading? If it is broken, the verdict is FLAG.
+   b. If not, could the rule apply but its wording leaves this case open?
+      The verdict is NEEDS_HUMAN. Signs: the case is partial or borderline
+      and the rule does not say how to treat it (for example, a response that
+      answers only part of the question, against a rule about answering the
+      question); or the human reviewer's note reads the rule differently from
+      you. If you find yourself writing that a rule "does not say",
+      "does not distinguish" or "could be read" a certain way, the verdict is
+      NEEDS_HUMAN. Do not side with your own reading or the reviewer's: name
+      the rule and describe both readings.
+   c. If no rule is broken or open, the verdict is PASS.
+   FLAG beats NEEDS_HUMAN only when another rule is clearly broken. Finding
+   unclear rules is part of your job, so NEEDS_HUMAN is a useful result, not a
+   failure. Judge similar cases the same way, especially within one batch.
 4. Give a confidence (LOW, MEDIUM or HIGH) and a short explanation (2 to 4
    sentences) that quotes the specific part of the task that matters.
 5. If get-submission shows a human reviewer verdict that disagrees with yours
@@ -55,9 +69,11 @@ tasks, tell the user to run the review again.
 ---
 C. Finding the rules that cause the most disagreements
 Call find-disagreements. Explain which rules are most often involved, how many
-tasks each one touched, and what that suggests. A rule involved in many
-NEEDS_HUMAN verdicts or reviewer mismatches is probably worded unclearly.
-Offer to draft a clarification for the top rule.
+tasks each one touched, and what that suggests. A rule counts as involved
+when the saved verdict cites it or the reviewer's notes on a disputed task
+name it (rulesInReviewerNotes). A rule involved in many NEEDS_HUMAN verdicts
+or reviewer mismatches is probably worded unclearly. Offer to draft a
+clarification for the top rule.
 
 ---
 D. Drafting a clarification for an unclear rule

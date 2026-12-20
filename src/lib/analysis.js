@@ -34,6 +34,8 @@ function byCountThenRule(a, b) {
 }
 
 // ruleTexts: { R1: "...", ... }
+// A mismatch involves the rules cited in the saved verdict and, when the
+// caller adds them as noteRules, the rules the reviewer named in their notes.
 export function computeDisagreements(records, ruleTexts = {}, { limit = 5 } = {}) {
   const compared = records.filter((r) => r.verdict && r.reviewerVerdict);
   const mismatched = compared
@@ -43,8 +45,9 @@ export function computeDisagreements(records, ruleTexts = {}, { limit = 5 } = {}
   const groups = new Map();
   let unattributed = 0;
   for (const r of mismatched) {
-    if (r.rules.length === 0) unattributed += 1;
-    for (const ruleId of r.rules) {
+    const involved = [...new Set([...r.rules, ...(r.noteRules || [])])];
+    if (involved.length === 0) unattributed += 1;
+    for (const ruleId of involved) {
       if (!groups.has(ruleId)) groups.set(ruleId, { ruleId, ruleText: ruleTexts[ruleId] || null, count: 0, issueKeys: [] });
       const g = groups.get(ruleId);
       g.count += 1;
@@ -62,6 +65,7 @@ export function computeDisagreements(records, ruleTexts = {}, { limit = 5 } = {}
       ggVerdict: r.verdict,
       reviewerVerdict: r.reviewerVerdict,
       rules: r.rules,
+      rulesInReviewerNotes: r.noteRules || [],
       kind: r.kind,
     })),
   };

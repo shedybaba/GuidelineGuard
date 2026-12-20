@@ -94,3 +94,9 @@ export function addCommentAsUser(issueKey, adfBody) {
     userOnly: true,
   });
 }
+
+// The task's comments, oldest first (at most 50).
+export async function getComments(issueKey) {
+  const res = await requestJson('jira', route`/rest/api/3/issue/${issueKey}/comment?orderBy=created&maxResults=50`);
+  return res.comments || [];
+}
