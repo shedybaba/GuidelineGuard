@@ -1,15 +1,17 @@
 import { action } from '../lib/action.js';
-import { getConfig, VERDICT_PROPERTY } from '../lib/config.js';
+import { VERDICT_PROPERTY } from '../lib/config.js';
 import { loadGuidelines, ruleTextMap } from '../lib/data.js';
 import { buildVerdictComment, nextLabels } from '../lib/format.js';
 import { addComment, getIssue, setIssueProperty, setLabels } from '../lib/jira.js';
 import { parseRuleList } from '../lib/parseGuidelines.js';
+import { getSiteConfig } from '../lib/settings.js';
 import { checkVerdictRules, parseConfidence, parseVerdict, resolveIssueKey } from '../lib/validate.js';
 
 const MAX_EXPLANATION = 2000;
 
 export const saveVerdict = action('save-verdict', async (payload) => {
-  const { key, error } = resolveIssueKey(payload, getConfig().projectKey);
+  const config = await getSiteConfig();
+  const { key, error } = resolveIssueKey(payload, config.projectKey);
   if (error) return { error };
 
   const verdict = parseVerdict(payload.verdict);
@@ -26,7 +28,7 @@ export const saveVerdict = action('save-verdict', async (payload) => {
     return { error: `Could not read these rule IDs: ${invalid.join(', ')}. Use IDs like "R4, R5".` };
   }
 
-  const guidelines = await loadGuidelines();
+  const guidelines = await loadGuidelines(config);
   const texts = ruleTextMap(guidelines);
   const ruleError = checkVerdictRules(verdict, ruleIds, Object.keys(texts));
   if (ruleError) return { error: ruleError };

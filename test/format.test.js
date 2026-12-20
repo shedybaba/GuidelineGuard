@@ -117,6 +117,9 @@ test('checks that verdicts and rule IDs agree', () => {
 });
 
 test('reads configuration with defaults', () => {
-  assert.deepEqual(getConfig({}), { pageId: '', projectKey: 'ANN' });
-  assert.deepEqual(getConfig({ GUIDELINE_PAGE_ID: ' 123 ', ANN_PROJECT_KEY: 'qa' }), { pageId: '123', projectKey: 'QA' });
+  assert.deepEqual(getConfig({}), { pageId: '', projectKey: 'ANN', source: 'none' });
+  assert.deepEqual(
+    getConfig({ GUIDELINE_PAGE_ID: ' 123 ', ANN_PROJECT_KEY: 'qa' }),
+    { pageId: '123', projectKey: 'QA', source: 'environment' },
+  );
 });

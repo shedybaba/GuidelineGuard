@@ -7,3 +7,5 @@ export { saveVerdict } from './actions/saveVerdict.js';
 export { findDisagreements } from './actions/findDisagreements.js';
 export { qualitySummary } from './actions/qualitySummary.js';
 export { postClarification } from './actions/postClarification.js';
+export { setUpGuidelines } from './actions/setUpGuidelines.js';
+export { setUpDemo } from './actions/setUpDemo.js';

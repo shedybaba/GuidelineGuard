@@ -106,6 +106,15 @@ function App() {
 
   if (!data) return <Spinner size="medium" label="Loading GuidelineGuard verdict" />;
 
+  if (!data.configured) {
+    return (
+      <SectionMessage appearance="information" title="Set up GuidelineGuard">
+        <Text>GuidelineGuard needs a guideline page before it can check tasks.</Text>
+        <Text>{data.setupHint}</Text>
+      </SectionMessage>
+    );
+  }
+
   if (!data.inProject) {
     return (
       <SectionMessage appearance="information">

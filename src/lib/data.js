@@ -1,25 +1,31 @@
 // Loaders that combine API calls with the pure parsers.
-import { getConfig, UserError, VERDICT_PROPERTY } from './config.js';
+import { SETUP_HINT, UserError, VERDICT_PROPERTY } from './config.js';
 import { absoluteUrl, getPage } from './confluence.js';
 import { getIssue, getIssueProperty, jqlString, searchIssues } from './jira.js';
+import { ApiError } from './http.js';
 import { adfToText } from './adfToText.js';
 import { parseGuidelines } from './parseGuidelines.js';
 import { parseSubmission, readTaskLabels } from './parseSubmission.js';
 import { toRecord } from './analysis.js';
+import { getSiteConfig } from './settings.js';
 
-export async function loadGuidelines() {
-  const { pageId } = getConfig();
-  if (!pageId) {
-    throw new UserError(
-      'The guideline page is not configured. Set it with '
-      + '"forge variables set GUIDELINE_PAGE_ID <pageId>" and redeploy.',
-    );
+// Reads one Confluence page and parses it as a guideline page.
+export async function loadGuidelinePage(pageId) {
+  let page;
+  try {
+    page = await getPage(pageId);
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
+      throw new UserError(
+        `The guideline page (id ${pageId}) was not found on this site, or you cannot view it. ${SETUP_HINT}`,
+      );
+    }
+    throw err;
   }
-  const page = await getPage(pageId);
   const parsed = parseGuidelines(page?.body?.storage?.value || '');
   if (parsed.rules.length === 0) {
     throw new UserError(
-      `No rules found on the guideline page "${page.title}". Write each rule with an ID in brackets, like "[R1] ...".`,
+      `No rules found on the page "${page.title}". Write each rule with an ID in brackets, like "[R1] ...".`,
     );
   }
   return {
@@ -30,6 +36,15 @@ export async function loadGuidelines() {
     allowedLabels: parsed.allowedLabels,
     rules: parsed.rules,
   };
+}
+
+// Loads the guideline page configured for this site.
+export async function loadGuidelines(config) {
+  const { pageId } = config || await getSiteConfig();
+  if (!pageId) {
+    throw new UserError(`GuidelineGuard is not set up on this site yet. ${SETUP_HINT}`);
+  }
+  return loadGuidelinePage(pageId);
 }
 
 export function ruleTextMap(guidelines) {
@@ -65,8 +80,7 @@ export async function loadSubmission(issueKey) {
 }
 
 // Loads every checked task in the project as an analysis record.
-export async function loadCheckedRecords({ requireReviewer = false, max = 200 } = {}) {
-  const { projectKey } = getConfig();
+export async function loadCheckedRecords({ projectKey, requireReviewer = false, max = 200 }) {
   const clauses = [
     `project = ${jqlString(projectKey)}`,
     'labels in (gg-pass, gg-flag, gg-needs-human)',

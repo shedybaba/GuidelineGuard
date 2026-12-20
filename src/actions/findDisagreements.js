@@ -1,13 +1,15 @@
 import { action } from '../lib/action.js';
 import { computeDisagreements } from '../lib/analysis.js';
 import { loadCheckedRecords, loadGuidelines, ruleTextMap } from '../lib/data.js';
+import { getSiteConfig } from '../lib/settings.js';
 import { clampInt } from '../lib/validate.js';
 
 export const findDisagreements = action('find-disagreements', async (payload) => {
   const limit = clampInt(payload.limit, 5, 1, 20);
+  const config = await getSiteConfig();
   const [records, guidelines] = await Promise.all([
-    loadCheckedRecords({ requireReviewer: true }),
-    loadGuidelines().catch(() => null),
+    loadCheckedRecords({ projectKey: config.projectKey, requireReviewer: true }),
+    loadGuidelines(config).catch(() => null),
   ]);
 
   const result = computeDisagreements(records, ruleTextMap(guidelines), { limit });

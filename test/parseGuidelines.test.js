@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   decodeEntities,
   htmlToText,
@@ -8,8 +7,7 @@ import {
   parseGuidelines,
   parseRuleList,
 } from '../src/lib/parseGuidelines.js';
-
-const demoHtml = readFileSync(new URL('../scripts/data/guidelines.html', import.meta.url), 'utf8');
+import { DEMO_GUIDELINES_HTML as demoHtml } from '../src/demo/guidelines.js';
 
 test('parses all nine rules from the demo guideline page', () => {
   const { rules } = parseGuidelines(demoHtml);

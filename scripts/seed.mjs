@@ -1,23 +1,28 @@
-// Creates the GuidelineGuard demo data on your Atlassian site:
-//   1. the Confluence guideline page, from scripts/data/guidelines.html
-//   2. the 12 Jira annotation tasks, from scripts/data/tasks.json
+// Creates the GuidelineGuard demo data on your Atlassian site from your own
+// machine, using an API token:
+//   1. the Confluence guideline page, from src/demo/guidelines.js
+//   2. the 12 Jira annotation tasks, from src/demo/tasks.js
 //
-// Runs on your own machine with Node 22.12+. Reads credentials from .env at
-// the project root (see .env.example). Safe to re-run: a page or task whose
-// title already exists is skipped.
+// The app can do the same without a token: ask GuidelineGuard in Rovo chat to
+// "set up the demo in space <key>". This script is for developers who want to
+// seed a site from the command line.
+//
+// Runs with Node 22.12+. Reads credentials from .env at the project root (see
+// .env.example). Safe to re-run: a page or task whose title already exists is
+// skipped.
 //
 // Before running, create the Confluence space and the Jira project (key ANN,
 // team-managed Kanban) by hand.
 //
 // Usage: npm run seed
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildReviewerComment, buildTaskDescription, buildTaskLabels } from './lib/taskAdf.mjs';
+import { DEMO_GUIDELINES_HTML, DEMO_PAGE_TITLE as PAGE_TITLE } from '../src/demo/guidelines.js';
+import { buildReviewerComment, buildTaskDescription, buildTaskLabels } from '../src/demo/taskAdf.js';
+import { DEMO_TASKS } from '../src/demo/tasks.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '..');
-const PAGE_TITLE = 'Assistant Response Rating Guidelines v1.0';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadEnv() {
   const file = join(root, '.env');
@@ -76,7 +81,7 @@ async function seedGuidelinePage(env) {
     spaceId: space.id,
     status: 'current',
     title: PAGE_TITLE,
-    body: { representation: 'storage', value: readFileSync(join(here, 'data', 'guidelines.html'), 'utf8') },
+    body: { representation: 'storage', value: DEMO_GUIDELINES_HTML },
   });
   console.log(`✓ Created guideline page "${PAGE_TITLE}" (id ${page.id}).`);
   return page.id;
@@ -99,7 +104,7 @@ async function existingSummaries(env) {
 }
 
 async function seedTasks(env) {
-  const tasks = JSON.parse(readFileSync(join(here, 'data', 'tasks.json'), 'utf8'));
+  const tasks = DEMO_TASKS;
   const existing = await existingSummaries(env);
   let created = 0;
   // Created one at a time, in order, so a fresh project gets ANN-1 to ANN-12.
@@ -130,7 +135,10 @@ async function main() {
   console.log(`Seeding ${env.site} (space ${env.spaceKey}, project ${env.projectKey})\n`);
   const pageId = await seedGuidelinePage(env);
   await seedTasks(env);
-  console.log('\nNext, point the app at the guideline page and redeploy:');
+  const projectPart = env.projectKey !== 'ANN' ? ` for project ${env.projectKey}` : '';
+  console.log('\nNext, point the app at the guideline page. In Rovo chat, ask GuidelineGuard:');
+  console.log(`  Use the guidelines at page ${pageId}${projectPart}`);
+  console.log('Or, on your own development site only, set it as a default and redeploy:');
   console.log(`  forge variables set GUIDELINE_PAGE_ID ${pageId}`);
   if (env.projectKey !== 'ANN') console.log(`  forge variables set ANN_PROJECT_KEY ${env.projectKey}`);
   console.log('  forge deploy');

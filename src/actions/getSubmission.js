@@ -1,10 +1,10 @@
 import { action } from '../lib/action.js';
-import { getConfig } from '../lib/config.js';
 import { loadSubmission } from '../lib/data.js';
+import { getSiteConfig } from '../lib/settings.js';
 import { resolveIssueKey } from '../lib/validate.js';
 
 export const getSubmission = action('get-submission', async (payload) => {
-  const { key, error } = resolveIssueKey(payload, getConfig().projectKey);
+  const { key, error } = resolveIssueKey(payload, (await getSiteConfig()).projectKey);
   if (error) return { error };
 
   const s = await loadSubmission(key);

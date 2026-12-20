@@ -9,10 +9,10 @@ modules:
       icon: resource:icons;guidelineguard.svg
       prompt: resource:agent-prompts;agent-prompt.md
       conversationStarters:
+        - Set up GuidelineGuard on this site
         - Check ANN-3 against our guidelines
         - Review all unchecked tasks
         - Which rules cause the most disagreements?
-        - Give me a quality summary for this week
       actions:
         - get-guidelines
         - get-submission
@@ -22,6 +22,25 @@ modules:
         - find-disagreements
         - quality-summary
         - post-clarification
+        - set-up-guidelines
+        - set-up-demo
+      skills:
+        - guideline-review
+
+  rovo:skill:
+    - key: guideline-review
+      source:
+        dir: skills/guideline-review
+      dependencies:
+        tools:
+          - get-guidelines
+          - get-submission
+          - run-quick-checks
+          - list-unchecked-tasks
+          - save-verdict
+          - find-disagreements
+          - quality-summary
+          - post-clarification
 
   rovo:mcp:
     - key: guidelineguard-mcp
@@ -35,6 +54,7 @@ modules:
         - find-disagreements
         - quality-summary
         - post-clarification
+        - set-up-guidelines
 
   action:
     - key: get-guidelines
@@ -189,6 +209,47 @@ modules:
           required: false
           description: Examples that show how the clarified rule decides the disputed cases, for example one that passes and one that fails.
 
+    - key: set-up-guidelines
+      name: Set up guideline page
+      function: setUpGuidelines
+      actionVerb: UPDATE
+      description: >-
+        Points GuidelineGuard at the team's Confluence guideline page and,
+        optionally, the Jira project with the annotation tasks. Checks that the
+        page has rule IDs and saves it for this site. Project admins only.
+      inputs:
+        page:
+          title: Guideline page
+          type: string
+          required: true
+          description: A link to the Confluence guideline page, its page ID, or its exact title.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The key of the Jira project with the annotation tasks, for example ANN. Leave empty to keep the current project.
+
+    - key: set-up-demo
+      name: Set up demo data
+      function: setUpDemo
+      actionVerb: CREATE
+      description: >-
+        Creates demo data: a sample guideline page in the given Confluence space
+        and 12 sample annotation tasks in the Jira project, then points
+        GuidelineGuard at them. Only creates what is missing. Project admins
+        only.
+      inputs:
+        spaceKey:
+          title: Space key
+          type: string
+          required: true
+          description: The key of the Confluence space for the demo guideline page, for example QA.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The key of an existing Jira project for the demo tasks. Defaults to ANN.
+
   jira:issuePanel:
     - key: guidelineguard-panel
       resource: panel
@@ -217,6 +278,10 @@ modules:
       handler: index.qualitySummary
     - key: postClarification
       handler: index.postClarification
+    - key: setUpGuidelines
+      handler: index.setUpGuidelines
+    - key: setUpDemo
+      handler: index.setUpDemo
 
 resources:
   - key: panel
@@ -231,7 +296,10 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
     - write:comment:confluence
+    - storage:app
 
 app:
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
@@ -244,8 +312,9 @@ app:
       required: true
     confluence:
       required: false
-  # The Forge docs say apps with a rovo:mcp module must define app.rovo from
-  # 5 January 2027, but the current CLI (16.2.0, @forge/manifest 13.11.0)
+  # The Forge docs say apps with rovo:mcp or rovo:skill modules must define
+  # app.rovo from 5 January 2027, or later deployments are blocked (running
+  # versions keep working). The current CLI (16.2.0, @forge/manifest 13.11.0)
   # still rejects the property. Uncomment once `forge lint` accepts it.
   # rovo:
   #   tag: gguard

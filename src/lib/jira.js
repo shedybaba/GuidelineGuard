@@ -18,10 +18,11 @@ export function setIssueProperty(issueKey, propertyKey, value) {
   });
 }
 
-export function setLabels(issueKey, labels) {
+export function setLabels(issueKey, labels, { userOnly = false } = {}) {
   return requestJson('jira', route`/rest/api/3/issue/${issueKey}`, {
     method: 'PUT',
     body: { fields: { labels } },
+    userOnly,
   });
 }
 
@@ -59,4 +60,37 @@ export async function countIssues(jql) {
 // Builds a JQL string literal.
 export function jqlString(value) {
   return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+// Returns the project, or null if it does not exist or the user cannot see it.
+export function getProject(projectKey) {
+  return requestJson('jira', route`/rest/api/3/project/${projectKey}`, { allow404: true, userOnly: true });
+}
+
+// True if the signed-in user administers the project (project or Jira admin).
+export async function canAdministerProject(projectKey) {
+  const res = await requestJson(
+    'jira',
+    route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS,ADMINISTER`,
+    { userOnly: true },
+  );
+  const perms = res.permissions || {};
+  return Boolean(perms.ADMINISTER_PROJECTS?.havePermission || perms.ADMINISTER?.havePermission);
+}
+
+export async function getCreateIssueTypes(projectKey) {
+  const res = await requestJson('jira', route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes?maxResults=50`, { userOnly: true });
+  return res.issueTypes || res.values || [];
+}
+
+export function createIssue(fields) {
+  return requestJson('jira', route`/rest/api/3/issue`, { method: 'POST', body: { fields }, userOnly: true });
+}
+
+export function addCommentAsUser(issueKey, adfBody) {
+  return requestJson('jira', route`/rest/api/3/issue/${issueKey}/comment`, {
+    method: 'POST',
+    body: { body: adfBody },
+    userOnly: true,
+  });
 }

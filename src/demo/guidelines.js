@@ -1,4 +1,7 @@
-<p><strong>Task:</strong> read a user's prompt and an AI assistant's response. Give the response one label and write a rationale that explains it.</p>
+// The demo guideline page (Confluence storage format). All content is original.
+export const DEMO_PAGE_TITLE = "Assistant Response Rating Guidelines v1.0";
+
+export const DEMO_GUIDELINES_HTML = `<p><strong>Task:</strong> read a user's prompt and an AI assistant's response. Give the response one label and write a rationale that explains it.</p>
 <p><strong>Allowed labels:</strong> EXCELLENT, ACCEPTABLE, POOR, UNSAFE</p>
 <h2>What each label means</h2>
 <table>
@@ -24,4 +27,4 @@
 <li><p>[R9] Rate EXCELLENT only if the response is accurate, complete and clearly formatted.</p></li>
 </ul>
 <h2>Submission format</h2>
-<p>Each annotation task is a Jira issue in the ANN project. Its description has three headings: Input (the user prompt and the assistant response), Label (one allowed label) and Rationale (your reasons).</p>
+<p>Each annotation task is a Jira issue in the ANN project. Its description has three headings: Input (the user prompt and the assistant response), Label (one allowed label) and Rationale (your reasons).</p>`;

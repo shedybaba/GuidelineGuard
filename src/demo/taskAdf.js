@@ -1,5 +1,5 @@
-// Builds the Jira description (ADF) for a demo annotation task from tasks.json.
-import { codeBlock, doc, heading, orderedList, bulletList, paragraph, strong } from '../../src/lib/adf.js';
+// Builds the Jira description (ADF) for a demo annotation task from src/demo/tasks.js.
+import { codeBlock, doc, heading, orderedList, bulletList, paragraph, strong } from '../lib/adf.js';
 
 function responseBlocks(blocks) {
   return blocks.map((block) => {
