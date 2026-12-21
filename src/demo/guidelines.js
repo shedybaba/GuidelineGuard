@@ -27,4 +27,4 @@ export const DEMO_GUIDELINES_HTML = `<p><strong>Task:</strong> read a user's pro
 <li><p>[R9] Rate EXCELLENT only if the response is accurate, complete and clearly formatted.</p></li>
 </ul>
 <h2>Submission format</h2>
-<p>Each annotation task is a Jira issue in the ANN project. Its description has three headings: Input (the user prompt and the assistant response), Label (one allowed label) and Rationale (your reasons).</p>`;
+<p>Each annotation task is a Jira work item in your annotation project. Its description has three headings: Input (the user prompt and the assistant response), Label (one allowed label) and Rationale (your reasons).</p>`;
