@@ -4,7 +4,7 @@
 
 GuidelineGuard is a Rovo agent for AI data-labeling teams. It checks annotation work in Jira against the team's labeling guidelines in Confluence, flags violations with the exact rule cited, finds the rules reviewers keep disagreeing on, and drafts clarifications for them. It runs inside Jira and Confluence, and the same tools are available to any MCP-compatible client.
 
-> Screenshot / GIF: _add after the first deploy_
+**[Watch the demo video](https://www.youtube.com/watch?v=cbXNK03xWmc)**
 
 ## The problem
 
